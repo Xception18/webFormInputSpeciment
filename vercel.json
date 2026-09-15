@@ -1,0 +1,8 @@
+{
+  "builds": [
+    { "src": "form.html", "use": "@vercel/static" }
+  ],
+  "rewrites": [
+    { "source": "/", "destination": "/form.html" }
+  ]
+}
