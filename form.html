@@ -27,9 +27,47 @@
       padding: 40px;
       border-radius: 20px;
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-      max-width: 600px;
+      max-width: 1200px;
       width: 100%;
       animation: fadeIn 0.5s ease;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #6b7280;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      margin-bottom: -2px;
+    }
+
+    .tab-btn:hover {
+      color: #667eea;
+      background: rgba(102, 126, 234, 0.05);
+    }
+
+    .tab-btn.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
     }
 
     @keyframes fadeIn {
@@ -222,6 +260,77 @@
       border: 2px solid #f59e0b;
     }
 
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    table thead {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    table th {
+      padding: 12px 8px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    table tbody tr {
+      border-bottom: 1px solid #e5e7eb;
+      transition: background 0.15s ease;
+    }
+
+    table tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    table td {
+      padding: 12px 8px;
+      color: #374151;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      margin-bottom: 0;
+    }
+
+    .filter-bar label {
+      margin-bottom: 0;
+      white-space: nowrap;
+    }
+
+    .loading-table {
+      text-align: center;
+      padding: 40px;
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #9ca3af;
+    }
+
+    .empty-state svg {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 16px;
+      opacity: 0.5;
+    }
+
     @media (max-width: 640px) {
       .container {
         padding: 28px 24px;
@@ -230,6 +339,59 @@
       h3 {
         font-size: 22px;
       }
+
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      table th,
+      table td {
+        padding: 12px 8px;
+        white-space: nowrap;
+      }
+
+      table th:nth-child(1),
+      table td:nth-child(1) {
+        width: 40px;
+        text-align: center;
+      }
+
+      table th:nth-child(2),
+      table td:nth-child(2) {
+        width: 100px;
+      }
+
+      table th:nth-child(3),
+      table td:nth-child(3) {
+        min-width: 200px;
+      }
+
+      table th:nth-child(4),
+      table td:nth-child(4) {
+        width: 80px;
+        text-align: center;
+      }
+
+      table th:nth-child(5),
+      table td:nth-child(5) {
+        width: 100px;
+      }
+
+      table th:nth-child(6),
+      table td:nth-child(6) {
+        min-width: 250px;
+      }
+
+      table th:nth-child(7),
+      table td:nth-child(7) {
+        width: 80px;
+        text-align: center;
+      }
     }
   </style>
 </head>
@@ -237,15 +399,22 @@
 <body>
 
   <div class="container">
-    <h3>📝 Form Input Data</h3>
+    <h3>📝 Sistem Data Benda Uji</h3>
 
-    <form id="form">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="input">📝 Input Data</button>
+      <button type="button" class="tab-btn" data-tab="jadwal">📅 Jadwal Pengetesan</button>
+    </div>
+
+    <div id="tab-input" class="tab-content active">
+      <form id="form">
       <!-- Hidden Fields -->
       <input type="hidden" name="func" value="Create">
       <input type="hidden" name="SH" value="catatan">
       <input type="hidden" name="KODE" id="kodeUnik">
       <input type="hidden" name="TUJUH" id="tujuh">
       <input type="hidden" name="DUALAPAN" id="dualapan">
+      <input type="hidden" name="EMPATBELAS" id="empatbelas">
       <input type="hidden" name="STATUS" id="statusField">
       <input type="hidden" name="PEK" id="pekerjaanOutput">
       <input type="hidden" name="TGL" id="tanggalFormatted">
@@ -271,8 +440,7 @@
         <option value="HUTAMA KARYA - JAYA KONSTRUKSI JO">HUTAMA KARYA - JAYA KONSTRUKSI JO</option>
         <option value="WIKA - ADHI JO">WIKA - ADHI JO</option>
         <option value="PP-HK-WIKA-MKN, KSO">PP-HK-WIKA-MKN, KSO</option>
-        <option value="PENTA OCEAN-TOYO-RINKAI-PP-WIKA-JAKON CONSORTIUM">PENTA OCEAN-TOYO-RINKAI-PP-WIKA-JAKON
-          CONSORTIUM</option>
+        <option value="PT. BHATARA GLOBAL SEJAHTERA">PT. BHATARA GLOBAL SEJAHTERA</option>
         <option value="PT. HAN JIN KONSTRUKSI INDONESIA">PT. HAN JIN KONSTRUKSI INDONESIA</option>
         <option value="PT. TATAMULIA NUSANTARA INDAH">PT. TATAMULIA NUSANTARA INDAH</option>
         <option value="manual">-- Input Manual --</option>
@@ -312,6 +480,7 @@
         <option value="Class E">Class E</option>
         <option value="Class G-3">Class G-3</option>
         <option value="CTB 4%">CTB 4%</option>
+        <option value="CTB 3%">CTB 3%</option>
         <option value="FC 10">FC 10</option>
         <option value="FC 15">FC 15</option>
         <option value="FC 20">FC 20</option>
@@ -363,9 +532,55 @@
 
       <!-- Submit Button -->
       <button type="submit" id="submitBtn">💾 Simpan Data</button>
-    </form>
+      </form>
 
-    <p id="status"></p>
+      <p id="status"></p>
+    </div>
+
+    <div id="tab-jadwal" class="tab-content">
+      <div class="filter-bar">
+        <label>Tanggal:</label>
+        <input type="date" id="filterTanggal">
+        <button type="button" id="btnRefresh" style="width: auto; padding: 10px 20px;">🔄 Refresh</button>
+      </div>
+
+      <div id="displayTanggal" style="font-size: 18px; font-weight: 700; color: #374151; margin-bottom: 16px; text-align: center;"></div>
+
+      <div style="margin-bottom: 16px; text-align: center;">
+        <button type="button" id="btnTambahSheet" style="width: auto; padding: 10px 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">➕ Tambah dari Sheet Lain</button>
+      </div>
+
+      <div id="formTambahSheet" class="hidden" style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #e5e7eb;">
+        <h4 style="margin-bottom: 16px; color: #374151; font-size: 16px;">📋 Fetch dari Sheet Lain</h4>
+        <form id="formSheet">
+          <label>Nama Sheet:</label>
+          <input type="text" name="sheetName" required placeholder="Contoh: data_november" value="catatan">
+          <small style="display: block; color: #6b7280; margin-top: -12px; margin-bottom: 12px; font-size: 13px;">Sheet dalam Google Spreadsheet yang sama</small>
+
+          <div style="display: flex; gap: 12px; margin-top: 8px;">
+            <button type="submit" style="flex: 1;">🔄 Load Data</button>
+            <button type="button" id="btnBatalSheet" style="flex: 1; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">❌ Batal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="filter-bar" style="background: #f9fafb; padding: 16px; border-radius: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+        <label>🔍 Filter:</label>
+        <input type="text" id="filterProyek" placeholder="Cari proyek..." style="flex: 1; min-width: 150px; margin-bottom: 0;">
+        <select id="filterUmur" style="flex: 0 0 auto; min-width: 120px; margin-bottom: 0;">
+          <option value="">Semua Umur</option>
+          <option value="7 hari">7 hari</option>
+          <option value="14 hari">14 hari</option>
+          <option value="28 hari">28 hari</option>
+        </select>
+        <input type="text" id="filterMutu" placeholder="Cari mutu..." style="flex: 0 0 auto; min-width: 120px; margin-bottom: 0;">
+        <button type="button" id="btnResetFilter" style="width: auto; padding: 10px 16px; background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);">🔄 Reset</button>
+      </div>
+
+      <div id="tableContainer">
+        <div class="loading-table">⏳ Memuat data...</div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -374,13 +589,14 @@
     // ==========================================
     const CONFIG = {
       scriptURL: "https://script.google.com/macros/s/AKfycbzvadX0e5eL64k1H0novOPldEX2egynby0cyC2MbBisw6utukkWmtyxj3UjPGcjipj7iQ/exec",
+      sheetId: "1_9xZSyupROICUkmw1JTOME1wvgILbuvRVE062cpiWoE",
       proyekMapping: {
         "PT. PEMBANGUNAN PERUMAHAN": "PP - TOL PTB",
         "WASKITA - ABIPRAYA": "WASKITA - ABP JO",
         "HUTAMA KARYA - JAYA KONSTRUKSI JO": "HK - JAKON JO",
         "WIKA-ADHI JO": "WIKA - ADHI JO",
         "PP-HK-WIKA-MKN, KSO": "PHWM",
-        "PENTA OCEAN-TOYO-RINKAI-PP-WIKA-JAKON CONSORTIUM": "PTRPWJ",
+        "PT. BHATARA GLOBAL SEJAHTERA": "BGS - RJA",
         "PT. HAN JIN KONSTRUKSI INDONESIA": "HANJIN",
         "PT. TATAMULIA NUSANTARA INDAH": "TATA",
         "RETAIL -": "RETAIL -"
@@ -412,6 +628,7 @@
       tanggalFormatted: document.getElementById("tanggalFormatted"),
       tujuh: document.getElementById("tujuh"),
       dualapan: document.getElementById("dualapan"),
+      empatbelas: document.getElementById("empatbelas"),
       statusField: document.getElementById("statusField"),
       pekerjaanOutput: document.getElementById("pekerjaanOutput"),
 
@@ -580,9 +797,46 @@
     elements.tanggalInput.addEventListener("change", function () {
       const tanggal = this.value;
       elements.tanggalFormatted.value = formatTanggal(tanggal);
-      elements.tujuh.value = addDays(tanggal, 7);
-      elements.dualapan.value = addDays(tanggal, 28);
+      updateUmurFields();
     });
+
+    // Update umur fields based on mutu and proyek
+    function updateUmurFields() {
+      const tanggal = elements.tanggalInput.value;
+      if (!tanggal) return;
+
+      const mutuValue = elements.mutuFinal.value;
+      const proyekValue = elements.proyekFinal.value;
+
+      const isCTB = mutuValue.includes('CTB');
+      const isHKJakon = proyekValue === 'HUTAMA KARYA - JAYA KONSTRUKSI JO';
+      const needsEmpatBelas = isHKJakon && !isCTB;
+
+      // Always calculate 7 days
+      elements.tujuh.value = addDays(tanggal, 7);
+
+      // 14 days: only for HK-JAKON non-CTB
+      if (needsEmpatBelas) {
+        elements.empatbelas.value = addDays(tanggal, 14);
+      } else {
+        elements.empatbelas.value = '';
+      }
+
+      // 28 days: skip for CTB
+      if (isCTB) {
+        elements.dualapan.value = '';
+      } else {
+        elements.dualapan.value = addDays(tanggal, 28);
+      }
+
+      console.log('Umur fields:', {
+        mutu: mutuValue,
+        proyek: proyekValue,
+        tujuh: elements.tujuh.value,
+        empatbelas: elements.empatbelas.value,
+        dualapan: elements.dualapan.value
+      });
+    }
 
     // Event: Perubahan proyek
     elements.proyekSelect.addEventListener("change", function () {
@@ -609,6 +863,7 @@
 
       elements.proyekWarning.style.display = "none";
       generatePekerjaanOutput();
+      updateUmurFields(); // Recalculate umur based on proyek
     });
 
     // Event: Input manual proyek
@@ -625,6 +880,7 @@
       }
 
       generatePekerjaanOutput();
+      updateUmurFields(); // Recalculate umur based on proyek
     });
 
     // Event: Perubahan teknisi
@@ -659,12 +915,14 @@
       }
       elements.mutuWarning.style.display = "none";
       generatePekerjaanOutput();
+      updateUmurFields(); // Recalculate umur based on mutu
     });
 
     // Event: Input manual mutu
     elements.mutuManual.addEventListener("input", function () {
       elements.mutuFinal.value = this.value;
       generatePekerjaanOutput();
+      updateUmurFields(); // Recalculate umur based on mutu
     });
 
     // Event: Input pekerjaan
@@ -730,6 +988,409 @@
         elements.submitBtn.innerText = "💾 Simpan Data";
       }
     });
+
+    // ==========================================
+    // TAB SWITCHING
+    // ==========================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const targetTab = this.dataset.tab;
+
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+
+        // Update tab content
+        document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+        document.getElementById(`tab-${targetTab}`).classList.add('active');
+
+        // Load jadwal when switching to jadwal tab
+        if (targetTab === 'jadwal') {
+          loadJadwalPengetesan();
+        }
+      });
+    });
+
+    // ==========================================
+    // JADWAL PENGETESAN
+    // ==========================================
+    const jadwalElements = {
+      filterTanggal: document.getElementById('filterTanggal'),
+      btnRefresh: document.getElementById('btnRefresh'),
+      tableContainer: document.getElementById('tableContainer'),
+      displayTanggal: document.getElementById('displayTanggal'),
+      btnTambahSheet: document.getElementById('btnTambahSheet'),
+      formTambahSheet: document.getElementById('formTambahSheet'),
+      btnBatalSheet: document.getElementById('btnBatalSheet'),
+      formSheet: document.getElementById('formSheet'),
+      filterProyek: document.getElementById('filterProyek'),
+      filterUmur: document.getElementById('filterUmur'),
+      filterMutu: document.getElementById('filterMutu'),
+      btnResetFilter: document.getElementById('btnResetFilter')
+    };
+
+    // Additional sheets data storage
+    let additionalSheetsData = [];
+    let additionalSheetsRawData = []; // Store raw rows for re-filtering
+    let allTableData = []; // Store unfiltered data for client-side filtering
+
+    // Load saved sheets from localStorage on init
+    function loadSavedSheets() {
+      const savedSheets = localStorage.getItem('additionalSheets');
+      if (savedSheets) {
+        try {
+          const sheetNames = JSON.parse(savedSheets);
+          console.log('Loading saved sheets:', sheetNames);
+          
+          // Auto-load each saved sheet
+          sheetNames.forEach(sheetName => {
+            loadSheetData(sheetName, false); // silent load (no alert)
+          });
+        } catch (e) {
+          console.error('Failed to parse saved sheets:', e);
+        }
+      }
+    }
+
+    // Save sheet names to localStorage
+    function saveSheetToStorage(sheetName) {
+      const savedSheets = localStorage.getItem('additionalSheets');
+      let sheetNames = savedSheets ? JSON.parse(savedSheets) : [];
+      
+      // Add if not already exists
+      if (!sheetNames.includes(sheetName)) {
+        sheetNames.push(sheetName);
+        localStorage.setItem('additionalSheets', JSON.stringify(sheetNames));
+        console.log('Saved sheets to localStorage:', sheetNames);
+      }
+    }
+
+    // Remove sheet from localStorage
+    function removeSheetFromStorage(sheetName) {
+      const savedSheets = localStorage.getItem('additionalSheets');
+      if (savedSheets) {
+        let sheetNames = JSON.parse(savedSheets);
+        sheetNames = sheetNames.filter(name => name !== sheetName);
+        localStorage.setItem('additionalSheets', JSON.stringify(sheetNames));
+        console.log('Updated sheets in localStorage:', sheetNames);
+      }
+    }
+
+    // Set default filter to today
+    jadwalElements.filterTanggal.valueAsDate = new Date();
+
+    // Load saved additional sheets on page load
+    loadSavedSheets();
+
+    async function loadJadwalPengetesan() {
+      const tanggal = jadwalElements.filterTanggal.value;
+      
+      if (!tanggal) {
+        jadwalElements.tableContainer.innerHTML = '<div class="loading-table">⚠️ Pilih tanggal terlebih dahulu</div>';
+        jadwalElements.displayTanggal.textContent = '';
+        return;
+      }
+
+      // Display formatted date
+      const dateObj = new Date(tanggal + 'T00:00:00');
+      const day = dateObj.getDate();
+      const monthNames = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
+      const month = monthNames[dateObj.getMonth()];
+      const year = dateObj.getFullYear();
+      jadwalElements.displayTanggal.textContent = `${day} ${month} ${year}`;
+
+      jadwalElements.tableContainer.innerHTML = '<div class="loading-table">⏳ Memuat data...</div>';
+
+      const targetDate = formatTanggal(tanggal);
+      let filteredData = [];
+
+      try {
+        // Fetch from main sheet "catatan"
+        const sheetUrl = `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:json&sheet=catatan`;
+        const response = await fetch(sheetUrl);
+        const text = await response.text();
+        
+        const json = JSON.parse(text.substring(47).slice(0, -2));
+        const rows = json.table.rows;
+
+        console.log('Total rows (catatan):', rows.length);
+        console.log('Target date:', targetDate);
+        
+        filteredData = processSheetRows(rows, targetDate);
+
+        // Re-process additional sheets data for current target date
+        additionalSheetsData = [];
+        additionalSheetsRawData.forEach(rawDataSet => {
+          const reFiltered = processSheetRows(rawDataSet.rows, targetDate);
+          additionalSheetsData.push(...reFiltered);
+        });
+
+        console.log('Catatan filtered:', filteredData.length);
+        console.log('Additional sheets filtered:', additionalSheetsData.length);
+
+      } catch (error) {
+        console.error('Load error:', error);
+        jadwalElements.tableContainer.innerHTML = `
+          <div class="loading-table" style="color: #ef4444;">
+            ❌ Gagal memuat data: ${error.message}<br>
+            <small>Pastikan Google Sheets dapat diakses publik</small>
+          </div>
+        `;
+        return;
+      }
+
+      // Merge with additional sheets data
+      const allData = [...filteredData, ...additionalSheetsData];
+      
+      // Sort: first by proyek (A-Z), then by umur (7→14→28)
+      const umurOrder = { '7 hari': 1, '14 hari': 2, '28 hari': 3 };
+      allData.sort((a, b) => {
+        const proyekCompare = a.proyek.localeCompare(b.proyek);
+        if (proyekCompare !== 0) return proyekCompare;
+        return (umurOrder[a.umur] || 99) - (umurOrder[b.umur] || 99);
+      });
+
+      // Store for filtering
+      allTableData = allData;
+
+      renderTable(allData, targetDate, filteredData.length + additionalSheetsData.length);
+    }
+
+    function applyFilters() {
+      const proyekQuery = jadwalElements.filterProyek.value.toLowerCase().trim();
+      const umurFilter = jadwalElements.filterUmur.value;
+      const mutuQuery = jadwalElements.filterMutu.value.toLowerCase().trim();
+
+      const filtered = allTableData.filter(item => {
+        const matchProyek = !proyekQuery || item.proyek.toLowerCase().includes(proyekQuery);
+        const matchUmur = !umurFilter || item.umur === umurFilter;
+        const matchMutu = !mutuQuery || item.mutu.toLowerCase().includes(mutuQuery);
+        return matchProyek && matchUmur && matchMutu;
+      });
+
+      // Re-sort after filtering (same logic)
+      const umurOrder = { '7 hari': 1, '14 hari': 2, '28 hari': 3 };
+      filtered.sort((a, b) => {
+        const proyekCompare = a.proyek.localeCompare(b.proyek);
+        if (proyekCompare !== 0) return proyekCompare;
+        return (umurOrder[a.umur] || 99) - (umurOrder[b.umur] || 99);
+      });
+
+      const tanggal = jadwalElements.filterTanggal.value;
+      const targetDate = formatTanggal(tanggal);
+      renderTable(filtered, targetDate, allTableData.length);
+    }
+
+    function processSheetRows(rows, targetDate) {
+      const filteredData = [];
+
+        rows.forEach((row, idx) => {
+          const cols = row.c;
+          if (!cols || cols.length < 15) return;
+
+          // Column mapping dari API:
+          // cols[2] = PROYEK, cols[4] = MUTU, cols[5] = KODE BENDA UJI (pekerjaan)
+          // cols[11] = Test (7H) / (28H), cols[13] = 7H, cols[14] = 28H, cols[15] = 14H
+          
+          const tujuhHari = cols[13]?.f || ''; // formatted date string
+          const duaDelapanHari = cols[14]?.f || '';
+          const empatBelasHari = cols[15]?.f || '';
+          
+          if (idx < 3) {
+            console.log(`Row ${idx}: 7H=${tujuhHari}, 14H=${empatBelasHari}, 28H=${duaDelapanHari}, Target=${targetDate}`);
+          }
+          
+          // Check if 7-day, 14-day, or 28-day matches target date
+          if (tujuhHari === targetDate || empatBelasHari === targetDate || duaDelapanHari === targetDate) {
+            let umur = '7 hari';
+            if (duaDelapanHari === targetDate) umur = '28 hari';
+            else if (empatBelasHari === targetDate) umur = '14 hari';
+
+            // Parse pekerjaan: extract middle part or mutu value
+            const pekerjaanRaw = cols[5]?.v || '-';
+            let pekerjaanParsed = pekerjaanRaw;
+            
+            if (pekerjaanRaw !== '-') {
+              const parts = pekerjaanRaw.split(' / ');
+              if (parts.length === 4) {
+                // Format: PROYEK / PEKERJAAN / MUTU / AD PTB
+                pekerjaanParsed = parts[1].trim();
+              } else if (parts.length === 3) {
+                // Format: PROYEK / MUTU / AD PTB (no pekerjaan)
+                // Use full mutu value
+                pekerjaanParsed = parts[1].trim();
+              }
+            }
+
+            // Parse tanggal cor from column A (date type)
+            const tanggalCor = cols[0]?.f || '-'; // formatted date string
+
+            filteredData.push({
+              tanggalCor: tanggalCor,
+              proyek: cols[2]?.v || '-',
+              umur: umur,
+              mutu: cols[4]?.v || '-',
+              pekerjaan: pekerjaanParsed,
+              jumlahBU: cols[11]?.v || 0  // Column L (Test 7H/28H)
+            });
+          }
+        });
+
+        console.log('Filtered data:', filteredData.length);
+        return filteredData;
+    }
+
+    function renderTable(allData, targetDate, totalRows) {
+        if (allData.length === 0) {
+          const hasActiveFilters = jadwalElements.filterProyek.value || jadwalElements.filterUmur.value || jadwalElements.filterMutu.value;
+          const message = hasActiveFilters 
+            ? `Tidak ada data yang sesuai dengan filter`
+            : `Tidak ada pengetesan pada tanggal <strong>${targetDate}</strong>`;
+          
+          jadwalElements.tableContainer.innerHTML = `
+            <div class="empty-state">
+              <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+              </svg>
+              <div>${message}</div>
+              <small>Total data: ${totalRows} | Ditampilkan: ${allData.length}</small>
+            </div>
+          `;
+        } else {
+          let tableHTML = `
+            <div style="text-align: right; margin-bottom: 8px; color: #6b7280; font-size: 13px;">
+              Menampilkan ${allData.length} dari ${totalRows} data
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Tanggal Cor</th>
+                  <th>Proyek</th>
+                  <th>Umur</th>
+                  <th>Mutu</th>
+                  <th>Jenis Pekerjaan</th>
+                  <th>Jumlah BU</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          allData.forEach((item, index) => {
+            tableHTML += `
+              <tr>
+                <td>${index + 1}</td>
+                <td>${item.tanggalCor}</td>
+                <td>${item.proyek}</td>
+                <td>${item.umur}</td>
+                <td>${item.mutu}</td>
+                <td>${item.pekerjaan}</td>
+                <td>${item.jumlahBU}</td>
+              </tr>
+            `;
+          });
+
+          // Calculate total BU
+          const totalBU = allData.reduce((sum, item) => sum + (item.jumlahBU || 0), 0);
+
+          tableHTML += `
+              </tbody>
+              <tfoot>
+                <tr style="background: #f9fafb; font-weight: 600; border-top: 2px solid #667eea;">
+                  <td colspan="6" style="text-align: right; padding-right: 16px;">TOTAL BENDA UJI:</td>
+                  <td style="text-align: center;">${totalBU}</td>
+                </tr>
+              </tfoot>
+            </table>
+          `;
+          jadwalElements.tableContainer.innerHTML = tableHTML;
+        }
+    }
+
+    // Event listeners for jadwal
+    jadwalElements.filterTanggal.addEventListener('change', loadJadwalPengetesan);
+    jadwalElements.btnRefresh.addEventListener('click', loadJadwalPengetesan);
+
+    // Filter event listeners
+    jadwalElements.filterProyek.addEventListener('input', applyFilters);
+    jadwalElements.filterUmur.addEventListener('change', applyFilters);
+    jadwalElements.filterMutu.addEventListener('input', applyFilters);
+    jadwalElements.btnResetFilter.addEventListener('click', () => {
+      jadwalElements.filterProyek.value = '';
+      jadwalElements.filterUmur.value = '';
+      jadwalElements.filterMutu.value = '';
+      applyFilters();
+    });
+
+    // Additional sheet form handlers
+    jadwalElements.btnTambahSheet.addEventListener('click', () => {
+      jadwalElements.formTambahSheet.classList.remove('hidden');
+    });
+
+    jadwalElements.btnBatalSheet.addEventListener('click', () => {
+      jadwalElements.formTambahSheet.classList.add('hidden');
+    });
+
+    jadwalElements.formSheet.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const sheetName = formData.get('sheetName');
+      
+      await loadSheetData(sheetName, true);
+      
+      jadwalElements.formTambahSheet.classList.add('hidden');
+      jadwalElements.formSheet.reset();
+    });
+
+    // Consolidated sheet loading function
+    async function loadSheetData(sheetName, showAlert = true) {
+      try {
+        const sheetUrl = `https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}`;
+        const response = await fetch(sheetUrl);
+        const text = await response.text();
+        
+        const json = JSON.parse(text.substring(47).slice(0, -2));
+        const rows = json.table.rows;
+
+        console.log(`Loaded from sheet "${sheetName}":`, rows.length, 'rows');
+
+        // Check if already loaded
+        const alreadyLoaded = additionalSheetsRawData.some(s => s.sheetName === sheetName);
+        if (alreadyLoaded) {
+          if (showAlert) alert(`⚠️ Sheet "${sheetName}" sudah di-load sebelumnya`);
+          return;
+        }
+
+        // Store raw data for re-filtering when date changes
+        additionalSheetsRawData.push({
+          sheetName: sheetName,
+          rows: rows
+        });
+
+        // Save to localStorage
+        saveSheetToStorage(sheetName);
+
+        const tanggal = jadwalElements.filterTanggal.value;
+        const targetDate = formatTanggal(tanggal);
+        const newData = processSheetRows(rows, targetDate);
+        
+        // Add to current additional data
+        additionalSheetsData.push(...newData);
+        
+        loadJadwalPengetesan(); // Refresh table
+
+        if (showAlert) {
+          alert(`✅ Berhasil load ${newData.length} data dari sheet "${sheetName}" untuk tanggal ${targetDate}`);
+        }
+      } catch (error) {
+        console.error(`Failed to load sheet "${sheetName}":`, error);
+        if (showAlert) {
+          alert(`❌ Gagal load sheet "${sheetName}": ${error.message}`);
+        }
+        // Remove from storage if failed
+        removeSheetFromStorage(sheetName);
+      }
+    }
   </script>
 
 </body>
