@@ -477,7 +477,7 @@
         <option value="Class B-3">Class B-3</option>
         <option value="Class C-1">Class C-1</option>
         <option value="Class D-1">Class D-1</option>
-        <option value="Class E">Class E</option>
+        <option value="Class E-1">Class E-1</option>
         <option value="Class G-3">Class G-3</option>
         <option value="CTB 4%">CTB 4%</option>
         <option value="CTB 3%">CTB 3%</option>
@@ -503,6 +503,13 @@
       </select>
       <input type="text" id="mutuManual" class="hidden" placeholder="Masukkan mutu beton">
       <div class="warning" id="mutuWarning">⚠️ Pilih mutu atau isi manual!</div>
+
+      <!-- NFA-FA -->
+      <label>NFA-FA:</label>
+      <select id="NFA-FASelect" required>
+        <option value="NFA">NFA</option>
+        <option value="FA">FA</option>
+      </select>
 
       <!-- Pekerjaan -->
       <label>Pekerjaan:</label>
@@ -706,6 +713,7 @@
       const proyekFull = elements.proyekFinal.value;
       const pekerjaan = elements.pekerjaanInput.value.trim();
       const mutu = elements.mutuFinal.value;
+      const nfaFa = document.getElementById('NFA-FASelect').value;
 
       // Validasi input
       if (!proyekFull || !mutu) {
@@ -718,9 +726,9 @@
       // Jika pekerjaan kosong atau "-", skip bagian pekerjaan
       let output;
       if (!pekerjaan || pekerjaan === "-") {
-        output = `${proyekSingkat} / ${mutu.toUpperCase()} / AD PTB`;
+        output = `${proyekSingkat} / ${mutu.toUpperCase()} ${nfaFa} / AD PTB`;
       } else {
-        output = `${proyekSingkat} / ${pekerjaan.toUpperCase()} / ${mutu.toUpperCase()} / AD PTB`;
+        output = `${proyekSingkat} / ${pekerjaan.toUpperCase()} / ${mutu.toUpperCase()} ${nfaFa} / AD PTB`;
       }
 
       // Tampilkan preview
@@ -859,6 +867,11 @@
         elements.proyekManual.required = false;
         elements.proyekManual.placeholder = "Masukkan nama proyek";
         elements.proyekFinal.value = value;
+      }
+
+      // Auto-select FA for HK-JAKON
+      if (value === "HUTAMA KARYA - JAYA KONSTRUKSI JO") {
+        document.getElementById('NFA-FASelect').value = "FA";
       }
 
       elements.proyekWarning.style.display = "none";
