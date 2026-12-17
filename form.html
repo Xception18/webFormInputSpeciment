@@ -5,406 +5,122 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Input Data Google Sheet</title>
+  <script>try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    :root{color-scheme:light;--bg:#f3f4f5;--surface:#fff;--ink:#171b22;--muted:#667080;--line:#e1e4e8;--accent:#2450c8;--on:#fff;--soft:#eef2fc;--ok:#137a4b;--bad:#b42318;--wait:#8a5a00}
+    @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111317;--surface:#191c22;--ink:#eceef2;--muted:#99a2b0;--line:#2d323b;--accent:#8aa8ff;--on:#0e1630;--soft:#202a43;--ok:#5fd39b;--bad:#ff8a80;--wait:#f0c060}}
+    :root[data-theme="light"]{color-scheme:light}
+    :root[data-theme="dark"]{color-scheme:dark;--bg:#111317;--surface:#191c22;--ink:#eceef2;--muted:#99a2b0;--line:#2d323b;--accent:#8aa8ff;--on:#0e1630;--soft:#202a43;--ok:#5fd39b;--bad:#ff8a80;--wait:#f0c060}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font:15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:32px 16px}
+    .container{max-width:960px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:32px}
+    header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+    h1{font-size:22px;letter-spacing:-.02em}
+    h2{font-size:17px;margin:24px 0 12px}
+    .tabs{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:10px}
+    .tab-content{display:none}.tab-content.active{display:block}
+    fieldset{border:0;margin-bottom:28px}
+    legend{font-weight:700;margin-bottom:14px}
+    .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+    .field{display:flex;flex-direction:column;gap:6px}.full{grid-column:1/-1}
+    label,small{font-size:13px;font-weight:500;color:var(--muted)}
+    input,select{width:100%;height:44px;padding:0 12px;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px}
+    input:hover,select:hover{border-color:var(--muted)}
+    input:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+    button{height:44px;padding:0 20px;font:600 14px 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--on);background:var(--accent);border:1px solid var(--accent);border-radius:8px;cursor:pointer}
+    button:hover{filter:brightness(1.08)}
+    button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    button:disabled{opacity:.55;cursor:not-allowed}
+    .btn-ghost{color:var(--ink);background:transparent;border-color:var(--line)}
+    .btn-ghost:hover{background:var(--bg)}
+    .tab-btn{height:36px;padding:0 14px;color:var(--muted);background:transparent;border:0}
+    .tab-btn.active{color:var(--ink);background:var(--surface);box-shadow:0 1px 3px #0002}
+    .warning{display:none;font-size:12px;color:var(--bad)}
+    .note{background:var(--soft);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+    .note strong{display:block;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+    .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+    #submitBtn{min-width:200px}
+    #status:empty{display:none}
+    #status{margin-top:16px;padding:12px 14px;border:1px solid currentColor;border-radius:8px;font-weight:500}
+    .success{color:var(--ok)}.error,.is-error{color:var(--bad)}.loading{color:var(--wait)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+    .toolbar input,.toolbar select{width:auto}
+    .filters #filterProyek{flex:1;min-width:180px}
+    .push{margin-left:auto}
+    .panel{margin-top:16px;padding:20px;background:var(--bg);border-radius:12px}
+    .panel input{display:block;margin:6px 0}
+    .count{text-align:right;font-size:13px;color:var(--muted);margin:16px 0 8px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+    table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+    th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+    th{font-size:13px;font-weight:600;color:var(--muted);background:var(--bg)}
+    td:nth-child(3),td:nth-child(6){white-space:normal;min-width:180px}
+    th:last-child,td:last-child{text-align:right}
+    tbody tr:hover{background:var(--soft)}
+    tfoot td{font-weight:700;text-align:right;border:0}
+    .loading-table,.empty-state{text-align:center;padding:48px 16px;color:var(--muted)}
+    .empty-state svg{width:40px;height:40px;opacity:.5}
+    .empty-state small{display:block;margin-top:4px}
+    .hidden{display:none!important}
+    @media (max-width:640px){
+      body{padding:0;background:var(--surface)}
+      .container{border:0;border-radius:0;padding:20px 16px}
+      .form-grid{grid-template-columns:minmax(0,1fr)}
+      input,select{font-size:16px}
+      .tabs,.tab-btn,#submitBtn{flex:1;width:100%}
+      .toolbar input,.toolbar select,.toolbar button{flex:1 1 40%}
+      .push{margin-left:0}
     }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', 'SF Pro Display', sans-serif;
-      min-height: 100vh;
-      background: radial-gradient(circle at top right, #f0f4ff 0%, #fafafa 50%, #f5f5f5 100%);
-      padding: 40px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    /* Tata letak per perangkat */
+    h1{margin-right:auto}
+    fieldset,input,select{min-width:0}
+    @media (min-width:1024px){
+      .container{max-width:1120px}
+      #form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px;align-items:start}
+      #form>:not(fieldset){grid-column:1/-1}
+    }
+    @media (max-width:640px){
+      h1{flex:1;font-size:18px}
+      #themeToggle{height:36px;padding:0 12px;font-size:12px}
+      .tabs{order:3;flex:0 0 100%}
+      .table-wrap{border:0;overflow:visible}
+      table,tbody,tfoot{display:block}
+      thead{display:none}
+      tbody tr{display:block;margin-bottom:10px;padding:4px 14px;border:1px solid var(--line);border-radius:10px}
+      tbody td:nth-child(n){display:flex;justify-content:space-between;gap:16px;min-width:0;padding:8px 0;white-space:normal;text-align:right;overflow-wrap:anywhere}
+      tbody td::before{content:attr(data-label);flex-shrink:0;color:var(--muted);text-align:left}
+      tbody td:last-child{border:0}
+      tfoot tr{display:flex;justify-content:space-between;padding:8px 14px}
+      tfoot td:nth-child(n){display:block;padding:0;min-width:0}
     }
 
-    .container {
-      background: white;
-      padding: 40px;
-      border-radius: 20px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-      max-width: 1200px;
-      width: 100%;
-      animation: fadeIn 0.5s ease;
-    }
+    /* Ikon kalender dan jam yang dilewati tombol Tab */
+    .picker{position:relative;display:block}
+    .picker input{width:100%;padding-right:44px}
+    .picker input::-webkit-calendar-picker-indicator{display:none}
+    .picker .picker-btn{position:absolute;top:2px;right:2px;width:40px;height:40px;padding:0;display:grid;place-items:center;color:var(--muted);background:transparent;border:0}
+    @media (max-width:640px){.toolbar .picker{flex:1 1 40%}}
 
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 2px solid #e5e7eb;
-    }
-
-    .tab-btn {
-      background: none;
-      border: none;
-      padding: 12px 24px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #6b7280;
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      transition: all 0.2s ease;
-      margin-bottom: -2px;
-    }
-
-    .tab-btn:hover {
-      color: #667eea;
-      background: rgba(102, 126, 234, 0.05);
-    }
-
-    .tab-btn.active {
-      color: #667eea;
-      border-bottom-color: #667eea;
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    h3 {
-      font-size: 26px;
-      font-weight: 700;
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      margin-bottom: 32px;
-      letter-spacing: -0.5px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 8px;
-      color: #374151;
-      font-weight: 600;
-      font-size: 14px;
-      letter-spacing: -0.2px;
-    }
-
-    input,
-    select {
-      width: 100%;
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      border: 2px solid #e5e7eb;
-      border-radius: 10px;
-      font-size: 15px;
-      color: #1f2937;
-      background: #ffffff;
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    input:hover,
-    select:hover {
-      border-color: #d1d5db;
-    }
-
-    input:focus,
-    select:focus {
-      outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-    }
-
-    .hidden {
-      display: none;
-    }
-
-    .warning {
-      color: #ef4444;
-      font-size: 13px;
-      margin-top: -15px;
-      margin-bottom: 15px;
-      display: none;
-      font-weight: 500;
-      animation: shake 0.3s ease;
-    }
-
-    @keyframes shake {
-
-      0%,
-      100% {
-        transform: translateX(0);
-      }
-
-      25% {
-        transform: translateX(-5px);
-      }
-
-      75% {
-        transform: translateX(5px);
-      }
-    }
-
-    .info-box {
-      background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 100%);
-      border-left: 4px solid #3b82f6;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      color: #1e40af;
-      font-weight: 500;
-      animation: slideIn 0.3s ease;
-    }
-
-    @keyframes slideIn {
-      from {
-        opacity: 0;
-        transform: translateY(-10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .preview-box {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-      border-left: 4px solid #10b981;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      border-radius: 10px;
-      font-size: 14px;
-      color: #065f46;
-      font-weight: 500;
-      animation: slideIn 0.3s ease;
-    }
-
-    .preview-box strong {
-      display: block;
-      margin-top: 6px;
-      color: #047857;
-      font-size: 15px;
-    }
-
-    button {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 14px 30px;
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      font-size: 16px;
-      font-weight: 600;
-      width: 100%;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-      letter-spacing: -0.2px;
-    }
-
-    button:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-    }
-
-    button:active {
-      transform: translateY(0);
-    }
-
-    button:disabled {
-      background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
-      cursor: not-allowed;
-      box-shadow: none;
-      transform: none;
-    }
-
-    #status {
-      margin-top: 20px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      text-align: center;
-      font-weight: 500;
-      font-size: 14px;
-      animation: fadeIn 0.3s ease;
-    }
-
-    .success {
-      background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-      color: #065f46;
-      border: 2px solid #10b981;
-    }
-
-    .error {
-      background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
-      color: #991b1b;
-      border: 2px solid #ef4444;
-    }
-
-    .loading {
-      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-      color: #92400e;
-      border: 2px solid #f59e0b;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 16px;
-      font-size: 14px;
-    }
-
-    table thead {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-    }
-
-    table th {
-      padding: 12px 8px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-
-    table tbody tr {
-      border-bottom: 1px solid #e5e7eb;
-      transition: background 0.15s ease;
-    }
-
-    table tbody tr:hover {
-      background: #f9fafb;
-    }
-
-    table td {
-      padding: 12px 8px;
-      color: #374151;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 12px;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-
-    .filter-bar input,
-    .filter-bar select {
-      margin-bottom: 0;
-    }
-
-    .filter-bar label {
-      margin-bottom: 0;
-      white-space: nowrap;
-    }
-
-    .loading-table {
-      text-align: center;
-      padding: 40px;
-      color: #6b7280;
-      font-size: 14px;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: #9ca3af;
-    }
-
-    .empty-state svg {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 16px;
-      opacity: 0.5;
-    }
-
-    @media (max-width: 640px) {
-      .container {
-        padding: 28px 24px;
-      }
-
-      h3 {
-        font-size: 22px;
-      }
-
-      .filter-bar {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      table {
-        font-size: 12px;
-      }
-
-      table th,
-      table td {
-        padding: 12px 8px;
-        white-space: nowrap;
-      }
-
-      table th:nth-child(1),
-      table td:nth-child(1) {
-        width: 40px;
-        text-align: center;
-      }
-
-      table th:nth-child(2),
-      table td:nth-child(2) {
-        width: 100px;
-      }
-
-      table th:nth-child(3),
-      table td:nth-child(3) {
-        min-width: 200px;
-      }
-
-      table th:nth-child(4),
-      table td:nth-child(4) {
-        width: 80px;
-        text-align: center;
-      }
-
-      table th:nth-child(5),
-      table td:nth-child(5) {
-        width: 100px;
-      }
-
-      table th:nth-child(6),
-      table td:nth-child(6) {
-        min-width: 250px;
-      }
-
-      table th:nth-child(7),
-      table td:nth-child(7) {
-        width: 80px;
-        text-align: center;
-      }
-    }
+    /* Baris jadwal selang-seling */
+    tbody tr:nth-child(odd){background:var(--surface)}
+    tbody tr:nth-child(even){background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+    tbody tr:hover{background:var(--soft)}
   </style>
 </head>
 
 <body>
 
   <div class="container">
-    <h3>📝 Sistem Data Benda Uji</h3>
-
-    <div class="tabs">
-      <button type="button" class="tab-btn active" data-tab="input">📝 Input Data</button>
-      <button type="button" class="tab-btn" data-tab="jadwal">📅 Jadwal Pengetesan</button>
-    </div>
+    <header>
+      <h1>Sistem Data Benda Uji</h1>
+      <button type="button" id="themeToggle" class="btn-ghost">Mode gelap</button>
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="input">Input data</button>
+        <button type="button" class="tab-btn" data-tab="jadwal">Jadwal pengetesan</button>
+      </nav>
+    </header>
 
     <div id="tab-input" class="tab-content active">
       <form id="form">
@@ -421,18 +137,12 @@
       <input type="hidden" name="LOKASI" id="proyekFinal">
       <input type="hidden" name="SUHU" id="teknisiFinal">
       <input type="hidden" name="MUTU" id="mutuFinal">
+      <input type="hidden" name="NFAFA" id="nfafaFinal">
 
-      <!-- Tanggal -->
-      <label>Tanggal:</label>
-      <input type="date" id="tanggalInput" required>
-
-      <!-- Waktu -->
-      <label>Waktu:</label>
-      <input type="time" name="WAKTU" id="waktuInput" required>
-
-      <!-- Proyek -->
-      <label>Proyek:</label>
-      <select id="proyekSelect" required>
+      <fieldset><legend>Pengecoran</legend><div class="form-grid">
+<div class="field "><label for="tanggalInput">Tanggal</label><input type="date" id="tanggalInput" required></div>
+<div class="field "><label for="waktuInput">Waktu</label><input type="time" name="WAKTU" id="waktuInput" required></div>
+<div class="field "><label for="proyekSelect">Proyek</label><select id="proyekSelect" required>
         <option value="">Pilih Proyek</option>
         <option value="RETAIL -">RETAIL -</option>
         <option value="PT. PEMBANGUNAN PERUMAHAN">PT. PEMBANGUNAN PERUMAHAN</option>
@@ -442,16 +152,12 @@
         <option value="PP-HK-WIKA-MKN, KSO">PP-HK-WIKA-MKN, KSO</option>
         <option value="PT. BHATARA GLOBAL SEJAHTERA">PT. BHATARA GLOBAL SEJAHTERA</option>
         <option value="PT. HAN JIN KONSTRUKSI INDONESIA">PT. HAN JIN KONSTRUKSI INDONESIA</option>
+        <option value="PT. HAVANA KARYA KONSTRUKSI ">PT. HAVANA KARYA KONSTRUKSI </option>
         <option value="PT. TATAMULIA NUSANTARA INDAH">PT. TATAMULIA NUSANTARA INDAH</option>
         <option value="manual">-- Input Manual --</option>
-      </select>
-      <input type="text" id="proyekManual" class="hidden" placeholder="Masukkan nama proyek">
-      <div class="warning" id="proyekWarning">⚠️ Pilih proyek atau isi manual!</div>
-
-      <!-- Teknisi -->
-      <label>Teknisi:</label>
-      <select id="teknisiSelect" required>
-        <option value="">Teknisi</option>
+      </select><input type="text" id="proyekManual" class="hidden" placeholder="Masukkan nama proyek"><div class="warning" id="proyekWarning">Pilih proyek atau isi manual!</div></div>
+<div class="field "><label for="teknisiSelect">Teknisi</label><select id="teknisiSelect" required>
+        <option value="">Pilih teknisi</option>
         <option value="Agus">Agus</option>
         <option value="Ardian">Ardian</option>
         <option value="Egi">Egi</option>
@@ -462,13 +168,10 @@
         <option value="Sugeng">Sugeng</option>
         <option value="Taufiq">Taufiq</option>
         <option value="manual">-- Input Manual --</option>
-      </select>
-      <input type="text" id="teknisiManual" class="hidden" placeholder="Masukkan nama teknisi">
-      <div class="warning" id="teknisiWarning">⚠️ Pilih teknisi atau isi manual!</div>
-
-      <!-- Mutu -->
-      <label>Mutu:</label>
-      <select id="mutuSelect" required>
+      </select><input type="text" id="teknisiManual" class="hidden" placeholder="Masukkan nama teknisi"><div class="warning" id="teknisiWarning">Pilih teknisi atau isi manual!</div></div>
+</div></fieldset>
+<fieldset><legend>Benda uji</legend><div class="form-grid">
+<div class="field "><label for="mutuSelect">Mutu</label><select id="mutuSelect" required>
         <option value="">Pilih</option>
         <option value="Class A-2">Class A-2</option>
         <option value="Class B-1">Class B-1</option>
@@ -500,92 +203,64 @@
         <option value="K 400">K 400</option>
         <option value="K 500">K 500</option>
         <option value="manual">-- Input Manual --</option>
-      </select>
-      <input type="text" id="mutuManual" class="hidden" placeholder="Masukkan mutu beton">
-      <div class="warning" id="mutuWarning">⚠️ Pilih mutu atau isi manual!</div>
-
-      <!-- NFA-FA -->
-      <label>NFA-FA:</label>
-      <select id="NFA-FASelect" required>
+      </select><input type="text" id="mutuManual" class="hidden" placeholder="Masukkan mutu beton"><div class="warning" id="mutuWarning">Pilih mutu atau isi manual!</div></div>
+<div class="field "><label for="NFA-FASelect">NFA / FA</label><select id="NFA-FASelect" required>
         <option value="NFA">NFA</option>
         <option value="FA">FA</option>
-      </select>
-
-      <!-- Pekerjaan -->
-      <label>Pekerjaan:</label>
-      <input type="text" name="PEK" id="pekerjaanInput" placeholder="Contoh: Deckslab (atau - untuk skip)">
-
-      <!-- Preview Output -->
-      <div id="previewBox" class="preview-box hidden">
-        📄 Preview Output: <strong id="previewText"></strong>
-      </div>
-
-      <!-- Jumlah Benda Uji -->
-      <label>Jumlah Benda Uji:</label>
-      <input type="number" name="BU" placeholder="Contoh: 3">
-
-      <!-- Status -->
-      <label>Keterangan:</label>
-      <select name="KOD" id="kodSelect" required>
+      </select></div>
+<div class="field full"><label for="pekerjaanInput">Pekerjaan</label><input type="text" name="PEK" id="pekerjaanInput" placeholder="Contoh: Deckslab (atau - untuk skip)"></div>
+<div class="field "><label for="bu">Jumlah benda uji</label><input type="number" id="bu" name="BU" min="0" inputmode="numeric" placeholder="Contoh: 3"></div>
+<div class="field "><label for="kodSelect">Keterangan</label><select name="KOD" id="kodSelect" required>
         <option value="">Pilih</option>
         <option value="Sample Plant">Sample Plant</option>
         <option value="Sample Lapangan">Sample Lapangan</option>
-      </select>
-
-      <!-- Status Info -->
-      <div id="statusInfo" class="info-box hidden">
-        📋 Status akan diset: <strong id="statusText"></strong>
-      </div>
-
+      </select></div>
+</div></fieldset>
+<div id="previewBox" class="note hidden">Preview output<strong id="previewText"></strong></div>
+<div id="statusInfo" class="note hidden">Status akan diset<strong id="statusText"></strong></div>
+<div class="actions">
       <!-- Submit Button -->
-      <button type="submit" id="submitBtn">💾 Simpan Data</button>
+      <button type="submit" id="submitBtn">Simpan data</button></div>
       </form>
 
       <p id="status"></p>
     </div>
 
     <div id="tab-jadwal" class="tab-content">
-      <div class="filter-bar">
-        <label>Tanggal:</label>
-        <input type="date" id="filterTanggal">
-        <button type="button" id="btnRefresh" style="width: auto; padding: 10px 20px;">🔄 Refresh</button>
+      <div class="toolbar">
+        <input type="date" id="filterTanggal" aria-label="Tanggal pengetesan">
+        <button type="button" id="btnRefresh" class="btn-ghost">Refresh</button>
+        <button type="button" id="btnTambahSheet" class="btn-ghost push">Tambah dari sheet lain</button>
       </div>
 
-      <div id="displayTanggal" style="font-size: 18px; font-weight: 700; color: #374151; margin-bottom: 16px; text-align: center;"></div>
-
-      <div style="margin-bottom: 16px; text-align: center;">
-        <button type="button" id="btnTambahSheet" style="width: auto; padding: 10px 24px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);">➕ Tambah dari Sheet Lain</button>
-      </div>
-
-      <div id="formTambahSheet" class="hidden" style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 2px solid #e5e7eb;">
-        <h4 style="margin-bottom: 16px; color: #374151; font-size: 16px;">📋 Fetch dari Sheet Lain</h4>
+      <div id="formTambahSheet" class="panel hidden">
         <form id="formSheet">
-          <label>Nama Sheet:</label>
-          <input type="text" name="sheetName" required placeholder="Contoh: data_november" value="catatan">
-          <small style="display: block; color: #6b7280; margin-top: -12px; margin-bottom: 12px; font-size: 13px;">Sheet dalam Google Spreadsheet yang sama</small>
-
-          <div style="display: flex; gap: 12px; margin-top: 8px;">
-            <button type="submit" style="flex: 1;">🔄 Load Data</button>
-            <button type="button" id="btnBatalSheet" style="flex: 1; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);">❌ Batal</button>
+          <label for="sheetName">Nama sheet</label>
+          <input type="text" id="sheetName" name="sheetName" required placeholder="Contoh: data_november" value="catatan">
+          <small>Sheet dalam Google Spreadsheet yang sama</small>
+          <div class="actions">
+            <button type="button" id="btnBatalSheet" class="btn-ghost">Batal</button>
+            <button type="submit">Load data</button>
           </div>
         </form>
       </div>
 
-      <div class="filter-bar" style="background: #f9fafb; padding: 16px; border-radius: 10px; margin-bottom: 16px; flex-wrap: wrap;">
-        <label>🔍 Filter:</label>
-        <input type="text" id="filterProyek" placeholder="Cari proyek..." style="flex: 1; min-width: 150px; margin-bottom: 0;">
-        <select id="filterUmur" style="flex: 0 0 auto; min-width: 120px; margin-bottom: 0;">
-          <option value="">Semua Umur</option>
+      <h2 id="displayTanggal"></h2>
+
+      <div class="toolbar filters">
+        <input type="search" id="filterProyek" placeholder="Cari proyek" aria-label="Cari proyek">
+        <select id="filterUmur" aria-label="Filter umur">
+          <option value="">Semua umur</option>
           <option value="7 hari">7 hari</option>
           <option value="14 hari">14 hari</option>
           <option value="28 hari">28 hari</option>
         </select>
-        <input type="text" id="filterMutu" placeholder="Cari mutu..." style="flex: 0 0 auto; min-width: 120px; margin-bottom: 0;">
-        <button type="button" id="btnResetFilter" style="width: auto; padding: 10px 16px; background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%); box-shadow: 0 4px 15px rgba(107, 114, 128, 0.3);">🔄 Reset</button>
+        <input type="search" id="filterMutu" placeholder="Cari mutu" aria-label="Cari mutu">
+        <button type="button" id="btnResetFilter" class="btn-ghost">Reset</button>
       </div>
 
       <div id="tableContainer">
-        <div class="loading-table">⏳ Memuat data...</div>
+        <div class="loading-table">Memuat data...</div>
       </div>
     </div>
   </div>
@@ -605,6 +280,7 @@
         "PP-HK-WIKA-MKN, KSO": "PHWM",
         "PT. BHATARA GLOBAL SEJAHTERA": "BGS - RJA",
         "PT. HAN JIN KONSTRUKSI INDONESIA": "HANJIN",
+        "PT. HAVANA KARYA KONSTRUKSI": "HAVANA",
         "PT. TATAMULIA NUSANTARA INDAH": "TATA",
         "RETAIL -": "RETAIL -"
 
@@ -765,12 +441,12 @@
 
       // Validasi status
       if (!elements.statusField.value) {
-        showStatus("❌ Pilih status terlebih dahulu!", "error");
+        showStatus("Pilih status terlebih dahulu!", "error");
         hasError = true;
       }
 
       if (hasError) {
-        showStatus("❌ Lengkapi semua field yang diperlukan!", "error");
+        showStatus("Lengkapi semua field yang diperlukan!", "error");
       }
 
       return !hasError;
@@ -790,7 +466,14 @@
       elements.mutuManual.classList.add("hidden");
       elements.statusInfo.classList.add("hidden");
       elements.previewBox.classList.add("hidden");
-      elements.statusField.value = "";
+      // form.reset() tidak mengosongkan input hidden yang diisi lewat JS
+      ['tanggalFormatted', 'tujuh', 'empatbelas', 'dualapan', 'statusField',
+        'pekerjaanOutput', 'proyekFinal', 'teknisiFinal', 'mutuFinal']
+        .forEach(id => document.getElementById(id).value = "");
+      document.getElementById('nfafaFinal').value = document.getElementById('NFA-FASelect').value;
+      [elements.proyekManual, elements.teknisiManual, elements.mutuManual]
+        .forEach(input => input.required = false);
+      elements.proyekManual.placeholder = "Masukkan nama proyek";
       elements.kodeUnik.value = generateKodeUnik();
     }
 
@@ -798,8 +481,9 @@
     // EVENT LISTENERS
     // ==========================================
 
-    // Inisialisasi kode unik saat halaman load
+    // Inisialisasi kode unik dan NFA-FA saat halaman load
     elements.kodeUnik.value = generateKodeUnik();
+    document.getElementById('nfafaFinal').value = document.getElementById('NFA-FASelect').value;
 
     // Event: Perubahan tanggal
     elements.tanggalInput.addEventListener("change", function () {
@@ -872,6 +556,7 @@
       // Auto-select FA for HK-JAKON
       if (value === "HUTAMA KARYA - JAYA KONSTRUKSI JO") {
         document.getElementById('NFA-FASelect').value = "FA";
+        document.getElementById('nfafaFinal').value = "FA";
       }
 
       elements.proyekWarning.style.display = "none";
@@ -941,6 +626,12 @@
     // Event: Input pekerjaan
     elements.pekerjaanInput.addEventListener("input", generatePekerjaanOutput);
 
+    // Event: Perubahan NFA-FA
+    document.getElementById('NFA-FASelect').addEventListener("change", function() {
+      document.getElementById('nfafaFinal').value = this.value;
+      generatePekerjaanOutput();
+    });
+
     // Event: Perubahan status
     elements.kodSelect.addEventListener("change", function () {
       const kodValue = this.value;
@@ -972,7 +663,7 @@
       generatePekerjaanOutput();
 
       // Set status loading
-      showStatus("⏳ Mengirim data...", "loading");
+      showStatus("Mengirim data...", "loading");
       elements.submitBtn.disabled = true;
       elements.submitBtn.innerText = "Mengirim...";
 
@@ -988,17 +679,17 @@
 
         // Cek hasil response
         if (result.includes("berhasil") || result.includes("sukses") || response.ok) {
-          showStatus("✅ " + result, "success");
+          showStatus("" + result, "success");
           resetForm();
         } else {
-          showStatus("⚠️ " + result, "error");
+          showStatus("" + result, "error");
         }
       } catch (error) {
-        showStatus("❌ Error: " + error.message + ". Pastikan URL Web App sudah benar!", "error");
+        showStatus("Error: " + error.message + ". Pastikan URL Web App sudah benar!", "error");
       } finally {
         // Restore tombol submit
         elements.submitBtn.disabled = false;
-        elements.submitBtn.innerText = "💾 Simpan Data";
+        elements.submitBtn.innerText = "Simpan data";
       }
     });
 
@@ -1099,7 +790,7 @@
       const tanggal = jadwalElements.filterTanggal.value;
       
       if (!tanggal) {
-        jadwalElements.tableContainer.innerHTML = '<div class="loading-table">⚠️ Pilih tanggal terlebih dahulu</div>';
+        jadwalElements.tableContainer.innerHTML = '<div class="loading-table">Pilih tanggal terlebih dahulu</div>';
         jadwalElements.displayTanggal.textContent = '';
         return;
       }
@@ -1112,7 +803,7 @@
       const year = dateObj.getFullYear();
       jadwalElements.displayTanggal.textContent = `${day} ${month} ${year}`;
 
-      jadwalElements.tableContainer.innerHTML = '<div class="loading-table">⏳ Memuat data...</div>';
+      jadwalElements.tableContainer.innerHTML = '<div class="loading-table">Memuat data...</div>';
 
       const targetDate = formatTanggal(tanggal);
       let filteredData = [];
@@ -1144,8 +835,8 @@
       } catch (error) {
         console.error('Load error:', error);
         jadwalElements.tableContainer.innerHTML = `
-          <div class="loading-table" style="color: #ef4444;">
-            ❌ Gagal memuat data: ${error.message}<br>
+          <div class="loading-table is-error">
+            Gagal memuat data: ${error.message}<br>
             <small>Pastikan Google Sheets dapat diakses publik</small>
           </div>
         `;
@@ -1271,10 +962,10 @@
           `;
         } else {
           let tableHTML = `
-            <div style="text-align: right; margin-bottom: 8px; color: #6b7280; font-size: 13px;">
+            <div class="count">
               Menampilkan ${allData.length} dari ${totalRows} data
             </div>
-            <table>
+            <div class="table-wrap"><table>
               <thead>
                 <tr>
                   <th>No</th>
@@ -1292,13 +983,13 @@
           allData.forEach((item, index) => {
             tableHTML += `
               <tr>
-                <td>${index + 1}</td>
-                <td>${item.tanggalCor}</td>
-                <td>${item.proyek}</td>
-                <td>${item.umur}</td>
-                <td>${item.mutu}</td>
-                <td>${item.pekerjaan}</td>
-                <td>${item.jumlahBU}</td>
+                <td data-label="No">${index + 1}</td>
+                <td data-label="Tanggal cor">${item.tanggalCor}</td>
+                <td data-label="Proyek">${item.proyek}</td>
+                <td data-label="Umur">${item.umur}</td>
+                <td data-label="Mutu">${item.mutu}</td>
+                <td data-label="Pekerjaan">${item.pekerjaan}</td>
+                <td data-label="Jumlah BU">${item.jumlahBU}</td>
               </tr>
             `;
           });
@@ -1309,12 +1000,12 @@
           tableHTML += `
               </tbody>
               <tfoot>
-                <tr style="background: #f9fafb; font-weight: 600; border-top: 2px solid #667eea;">
-                  <td colspan="6" style="text-align: right; padding-right: 16px;">TOTAL BENDA UJI:</td>
-                  <td style="text-align: center;">${totalBU}</td>
+                <tr>
+                  <td colspan="6">Total benda uji</td>
+                  <td>${totalBU}</td>
                 </tr>
               </tfoot>
-            </table>
+            </table></div>
           `;
           jadwalElements.tableContainer.innerHTML = tableHTML;
         }
@@ -1370,7 +1061,7 @@
         // Check if already loaded
         const alreadyLoaded = additionalSheetsRawData.some(s => s.sheetName === sheetName);
         if (alreadyLoaded) {
-          if (showAlert) alert(`⚠️ Sheet "${sheetName}" sudah di-load sebelumnya`);
+          if (showAlert) alert(`Sheet "${sheetName}" sudah di-load sebelumnya`);
           return;
         }
 
@@ -1393,17 +1084,68 @@
         loadJadwalPengetesan(); // Refresh table
 
         if (showAlert) {
-          alert(`✅ Berhasil load ${newData.length} data dari sheet "${sheetName}" untuk tanggal ${targetDate}`);
+          alert(`Berhasil load ${newData.length} data dari sheet "${sheetName}" untuk tanggal ${targetDate}`);
         }
       } catch (error) {
         console.error(`Failed to load sheet "${sheetName}":`, error);
         if (showAlert) {
-          alert(`❌ Gagal load sheet "${sheetName}": ${error.message}`);
+          alert(`Gagal load sheet "${sheetName}": ${error.message}`);
         }
         // Remove from storage if failed
         removeSheetFromStorage(sheetName);
       }
     }
+  </script>
+
+  <script>
+    // Tombol mode terang/gelap
+    (function () {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : media.matches;
+      const updateLabel = () => btn.textContent = isDark() ? 'Mode terang' : 'Mode gelap';
+
+      btn.addEventListener('click', () => {
+        root.dataset.theme = isDark() ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+        updateLabel();
+      });
+      media.addEventListener('change', updateLabel);
+      updateLabel();
+    })();
+  </script>
+
+  <script>
+    // Ganti ikon bawaan (Chrome/Edge) dengan tombol yang tidak masuk urutan Tab
+    (function () {
+      // Browser lain dibiarkan memakai kontrol bawaannya
+      if (!/Chrome\/|Chromium\/|Edg\//.test(navigator.userAgent)) return;
+
+      const svg = path => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${path}</svg>`;
+      const icons = {
+        date: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+        time: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+      };
+
+      document.querySelectorAll('input[type="date"], input[type="time"]').forEach(input => {
+        const wrap = document.createElement('span');
+        wrap.className = 'picker';
+        input.before(wrap);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.tabIndex = -1;
+        btn.className = 'picker-btn';
+        btn.setAttribute('aria-label', input.type === 'date' ? 'Buka kalender' : 'Buka pilihan jam');
+        btn.innerHTML = icons[input.type];
+        btn.addEventListener('click', () => {
+          try { input.showPicker(); } catch (e) { input.focus(); }
+        });
+
+        wrap.append(input, btn);
+      });
+    })();
   </script>
 
 </body>
